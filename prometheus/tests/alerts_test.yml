@@ -1,0 +1,392 @@
+rule_files:
+  - ../rules/sli.yml
+  - ../rules/alerts.yml
+evaluation_interval: 5s
+tests:
+  # DevicesOffline, noise: one device reboots for 40 s -> no alert (1 of 50 offline = 98 %, not < 98 %)
+  - interval: 5s
+    input_series:
+      - series: 'iot_device_up{device="d01",source="fleet"}'
+        values: '1x12 0x7 1x40'
+      - series: 'iot_device_up{device="d02",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d03",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d04",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d05",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d06",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d07",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d08",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d09",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d10",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d11",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d12",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d13",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d14",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d15",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d16",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d17",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d18",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d19",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d20",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d21",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d22",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d23",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d24",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d25",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d26",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d27",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d28",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d29",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d30",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d31",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d32",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d33",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d34",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d35",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d36",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d37",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d38",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d39",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d40",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d41",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d42",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d43",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d44",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d45",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d46",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d47",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d48",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d49",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d50",source="fleet"}'
+        values: '1x60'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DevicesOffline"}
+        eval_time: 2m
+        exp_samples: []
+      - expr: ALERTS{alertname="DevicesOffline"}
+        eval_time: 4m
+        exp_samples: []
+  # DevicesOffline, incident: 15 of 50 devices (30 %) go offline at 65 s -> pending, firing after for: 1m
+  - interval: 5s
+    input_series:
+      - series: 'iot_device_up{device="d01",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d02",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d03",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d04",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d05",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d06",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d07",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d08",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d09",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d10",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d11",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d12",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d13",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d14",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d15",source="fleet"}'
+        values: '1x12 0x48'
+      - series: 'iot_device_up{device="d16",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d17",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d18",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d19",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d20",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d21",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d22",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d23",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d24",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d25",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d26",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d27",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d28",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d29",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d30",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d31",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d32",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d33",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d34",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d35",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d36",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d37",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d38",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d39",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d40",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d41",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d42",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d43",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d44",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d45",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d46",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d47",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d48",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d49",source="fleet"}'
+        values: '1x60'
+      - series: 'iot_device_up{device="d50",source="fleet"}'
+        values: '1x60'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DevicesOffline"}
+        eval_time: 1m50s
+        exp_samples:
+          - labels: 'ALERTS{alertname="DevicesOffline",alertstate="pending",severity="critical",slo="online"}'
+            value: 1
+      - expr: ALERTS{alertname="DevicesOffline"}
+        eval_time: 2m15s
+        exp_samples:
+          - labels: 'ALERTS{alertname="DevicesOffline",alertstate="firing",severity="critical",slo="online"}'
+            value: 1
+  # DeliveryDrop, noise: 0.05 % radio loss all the time -> no alert
+  - interval: 5s
+    input_series:
+      - series: 'edge_messages_produced_total{source="fleet"}'
+        values: '0+250x240'
+      - series: 'ingest_messages_received_total{source="fleet"}'
+        values: '0+249.875x240'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DeliveryDrop"}
+        eval_time: 15m
+        exp_samples: []
+  # DeliveryDrop, blip: nothing delivered for 20 s (broker restart) -> 5m window loses 6.7 % < 7.2 % -> no alert
+  - interval: 5s
+    input_series:
+      - series: 'edge_messages_produced_total{source="fleet"}'
+        values: '0+250x240'
+      - series: 'ingest_messages_received_total{source="fleet"}'
+        values: '0+250x120 30000x3 30250+250x100'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DeliveryDrop"}
+        eval_time: 11m
+        exp_samples: []
+      - expr: ALERTS{alertname="DeliveryDrop"}
+        eval_time: 12m
+        exp_samples: []
+  # DeliveryDrop, incident: broker down 3 min from t=10m -> pending at ~10m22s, firing ~1 min later
+  - interval: 5s
+    input_series:
+      - series: 'edge_messages_produced_total{source="fleet"}'
+        values: '0+250x240'
+      - series: 'ingest_messages_received_total{source="fleet"}'
+        values: '0+250x120 30000x35 30250+250x80'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DeliveryDrop"}
+        eval_time: 11m05s
+        exp_samples:
+          - labels: 'ALERTS{alertname="DeliveryDrop",alertstate="pending",severity="critical",slo="delivery"}'
+            value: 1
+      - expr: ALERTS{alertname="DeliveryDrop"}
+        eval_time: 11m40s
+        exp_samples:
+          - labels: 'ALERTS{alertname="DeliveryDrop",alertstate="firing",severity="critical",slo="delivery"}'
+            value: 1
+  # E2ELatencyP99High, noise: 30 s DB stall (all messages 2-5 s) -> 10 % slow on 5m window < 14.4 % -> no alert
+  - interval: 5s
+    input_series:
+      - series: 'iot_e2e_latency_seconds_bucket{le="0.25"}'
+        values: '0+250x60 15000x5 15250+250x114'
+      - series: 'iot_e2e_latency_seconds_bucket{le="1.0"}'
+        values: '0+250x60 15000x5 15250+250x114'
+      - series: 'iot_e2e_latency_seconds_bucket{le="2.0"}'
+        values: '0+250x60 15000x5 15250+250x114'
+      - series: 'iot_e2e_latency_seconds_bucket{le="5.0"}'
+        values: '0+250x180'
+      - series: 'iot_e2e_latency_seconds_bucket{le="+Inf"}'
+        values: '0+250x180'
+      - series: 'iot_e2e_latency_seconds_count'
+        values: '0+250x180'
+    promql_expr_test:
+      - expr: ALERTS{alertname="E2ELatencyP99High"}
+        eval_time: 6m
+        exp_samples: []
+      - expr: ALERTS{alertname="E2ELatencyP99High"}
+        eval_time: 7m
+        exp_samples: []
+  # E2ELatencyP99High, incident: from t=5m every message takes 2-5 s -> pending ~5m45s, firing ~6m45s
+  - interval: 5s
+    input_series:
+      - series: 'iot_e2e_latency_seconds_bucket{le="0.25"}'
+        values: '0+250x60 15000x120'
+      - series: 'iot_e2e_latency_seconds_bucket{le="1.0"}'
+        values: '0+250x60 15000x120'
+      - series: 'iot_e2e_latency_seconds_bucket{le="2.0"}'
+        values: '0+250x60 15000x120'
+      - series: 'iot_e2e_latency_seconds_bucket{le="5.0"}'
+        values: '0+250x180'
+      - series: 'iot_e2e_latency_seconds_bucket{le="+Inf"}'
+        values: '0+250x180'
+      - series: 'iot_e2e_latency_seconds_count'
+        values: '0+250x180'
+    promql_expr_test:
+      - expr: ALERTS{alertname="E2ELatencyP99High"}
+        eval_time: 6m
+        exp_samples:
+          - labels: 'ALERTS{alertname="E2ELatencyP99High",alertstate="pending",severity="warning",slo="latency"}'
+            value: 1
+      - expr: ALERTS{alertname="E2ELatencyP99High"}
+        eval_time: 7m
+        exp_samples:
+          - labels: 'ALERTS{alertname="E2ELatencyP99High",alertstate="firing",severity="warning",slo="latency"}'
+            value: 1
+  # IngestLagHigh, noise: lag jumps to 15 s for 40 s (checkpoint) -> shorter than for: 1m -> no alert
+  - interval: 5s
+    input_series:
+      - series: 'ingest_lag_seconds{instance="ingest:8000",job="ingest"}'
+        values: '0.2x60 15x7 0.2x60'
+    promql_expr_test:
+      - expr: ALERTS{alertname="IngestLagHigh"}
+        eval_time: 6m
+        exp_samples: []
+  # IngestLagHigh, incident: from t=5m lag grows by 0.4 s every second -> > 10 s at 5m35s, firing at 6m35s
+  - interval: 5s
+    input_series:
+      - series: 'ingest_lag_seconds{instance="ingest:8000",job="ingest"}'
+        values: '0.2x60 0+2x60'
+    promql_expr_test:
+      - expr: ALERTS{alertname="IngestLagHigh"}
+        eval_time: 6m
+        exp_samples:
+          - labels: 'ALERTS{alertname="IngestLagHigh",alertstate="pending",severity="warning",slo="lag"}'
+            value: 1
+      - expr: ALERTS{alertname="IngestLagHigh"}
+        eval_time: 7m
+        exp_samples:
+          - labels: 'ALERTS{alertname="IngestLagHigh",alertstate="firing",severity="warning",slo="lag"}'
+            value: 1
+  # DiskFillingUp, noise: only 10 % free but stable (no trend) -> no alert
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_size_bytes{device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+        values: '100000000000x300'
+      - series: 'node_filesystem_avail_bytes{device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+        values: '10000000000x300'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DiskFillingUp"}
+        eval_time: 4h
+        exp_samples: []
+  # DiskFillingUp, incident: 50 MB/min growth from 20 % free -> < 15 % at 100 min, firing at 115 min
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_size_bytes{device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+        values: '100000000000x300'
+      - series: 'node_filesystem_avail_bytes{device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+        values: '20000000000-50000000x300'
+    promql_expr_test:
+      - expr: ALERTS{alertname="DiskFillingUp"}
+        eval_time: 110m
+        exp_samples:
+          - labels: 'ALERTS{alertname="DiskFillingUp",alertstate="pending",severity="warning",device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+            value: 1
+      - expr: ALERTS{alertname="DiskFillingUp"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'ALERTS{alertname="DiskFillingUp",alertstate="firing",severity="warning",device="/dev/sde",fstype="ext4",instance="node-exporter:9100",job="node",mountpoint="/var/lib"}'
+            value: 1
+  # MQTTBrokerDown: probe fails from 65 s -> pending, firing after for: 20s
+  - interval: 5s
+    input_series:
+      - series: 'mqtt_broker_up{instance="mqtt-exporter:9234",job="mosquitto"}'
+        values: '1x12 0x12 1x12'
+      - series: 'up{instance="mqtt-exporter:9234",job="mosquitto"}'
+        values: '1x36'
+    promql_expr_test:
+      - expr: ALERTS{alertname="MQTTBrokerDown"}
+        eval_time: 75s
+        exp_samples:
+          - labels: 'ALERTS{alertname="MQTTBrokerDown",alertstate="pending",instance="mqtt-exporter:9234",job="mosquitto",severity="critical"}'
+            value: 1
+      - expr: ALERTS{alertname="MQTTBrokerDown"}
+        eval_time: 100s
+        exp_samples:
+          - labels: 'ALERTS{alertname="MQTTBrokerDown",alertstate="firing",instance="mqtt-exporter:9234",job="mosquitto",severity="critical"}'
+            value: 1

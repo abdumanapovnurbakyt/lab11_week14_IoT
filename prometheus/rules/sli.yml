@@ -1,0 +1,56 @@
+# SLI recording rules and error-budget for the IoT platform (Lab 11).
+# SLO window: 30 days. SLO targets: delivery >= 99.5 %, p99 e2e <= 2 s (99 % of messages <= 2 s),
+# devices online >= 98 %, processing lag <= 5 s for >= 99 % of the time.
+groups:
+  - name: sli
+    interval: 5s
+    rules:
+      # SLI 1. Delivery = messages accepted by ingest / messages produced by devices (device-side seq counter).
+      - record: sli:delivery:ratio_rate1m
+        expr: clamp_max(sum(rate(ingest_messages_received_total[1m])) / sum(rate(edge_messages_produced_total[1m])), 1)
+      - record: sli:delivery:ratio_rate5m
+        expr: clamp_max(sum(rate(ingest_messages_received_total[5m])) / sum(rate(edge_messages_produced_total[5m])), 1)
+      - record: sli:delivery:ratio_rate1h
+        expr: clamp_max(sum(rate(ingest_messages_received_total[1h])) / sum(rate(edge_messages_produced_total[1h])), 1)
+      # numerator / denominator for the 30-day budget: summing per-minute rates weights by messages and,
+      # unlike increase(...[30d]), does not depend on when each target was first scraped
+      - record: sli:delivery:received_rate1m
+        expr: sum(rate(ingest_messages_received_total[1m]))
+      - record: sli:delivery:produced_rate1m
+        expr: sum(rate(edge_messages_produced_total[1m]))
+      # the same SLI reconstructed in-band from seq gaps (works even without edge metrics)
+      - record: sli:delivery_inband:ratio_rate5m
+        expr: 1 - sum(rate(iot_messages_lost_total[5m])) / sum(rate(iot_messages_expected_total[5m]))
+
+      # SLI 2. End-to-end latency (device timestamp -> committed row in TimescaleDB)
+      - record: sli:e2e_latency:p50_1m
+        expr: histogram_quantile(0.50, sum by (le) (rate(iot_e2e_latency_seconds_bucket[1m])))
+      - record: sli:e2e_latency:p95_1m
+        expr: histogram_quantile(0.95, sum by (le) (rate(iot_e2e_latency_seconds_bucket[1m])))
+      - record: sli:e2e_latency:p99_1m
+        expr: histogram_quantile(0.99, sum by (le) (rate(iot_e2e_latency_seconds_bucket[1m])))
+      - record: sli:e2e_latency:good_ratio_rate5m
+        expr: sum(rate(iot_e2e_latency_seconds_bucket{le="2.0"}[5m])) / sum(rate(iot_e2e_latency_seconds_count[5m]))
+
+      # SLI 3. Share of devices online (telemetry flowing)
+      - record: sli:online:ratio
+        expr: sum(iot_device_up) / count(iot_device_up)
+
+      # SLI 4. Processing lag (age of the oldest message not yet persisted)
+      - record: sli:lag:seconds
+        expr: max(ingest_lag_seconds)
+      - record: sli:lag:good
+        expr: max(ingest_lag_seconds) <= bool 5
+
+  - name: slo-error-budget
+    interval: 30s
+    rules:
+      # remaining share of the 30-day error budget (1 = untouched, 0 = exhausted, < 0 = SLO violated)
+      - record: slo:delivery:error_budget_remaining
+        expr: 1 - (1 - clamp_max(sum_over_time(sli:delivery:received_rate1m[30d]) / sum_over_time(sli:delivery:produced_rate1m[30d]), 1)) / (1 - 0.995)
+      - record: slo:e2e_latency:error_budget_remaining
+        expr: 1 - (1 - sum(increase(iot_e2e_latency_seconds_bucket{le="2.0"}[30d])) / sum(increase(iot_e2e_latency_seconds_count[30d]))) / (1 - 0.99)
+      - record: slo:online:error_budget_remaining
+        expr: 1 - (1 - avg_over_time(sli:online:ratio[30d])) / (1 - 0.98)
+      - record: slo:lag:error_budget_remaining
+        expr: 1 - (1 - avg_over_time(sli:lag:good[30d])) / (1 - 0.99)

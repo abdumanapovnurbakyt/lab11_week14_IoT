@@ -1,0 +1,27 @@
+{
+    "incident":  "devices",
+    "t0":  "2026-12-04T15:03:25.593Z",
+    "recovered":  "2026-12-04T15:07:25.671Z",
+    "ended":  "2026-12-04T15:07:56.109Z",
+    "hold_s":  240,
+    "expected":  [
+                     "DevicesOffline"
+                 ],
+    "detected":  true,
+    "missing":  [
+
+                ],
+    "alerts":  {
+                   "DevicesOffline":  {
+                                          "expected":  true,
+                                          "summary":  "Онлайн 70% устройств (SLO \u003e= 98 %)",
+                                          "pending_after_s":  10.1,
+                                          "mttd_firing_s":  71.9,
+                                          "notified_after_s":  81,
+                                          "notified_route":  "critical",
+                                          "inhibited":  false,
+                                          "resolved_after_recovery_s":  7.1,
+                                          "resolved_notified_after_recovery_s":  12.2
+                                      }
+               }
+}

@@ -1,0 +1,395 @@
+{
+  "uid": "lab11-iot",
+  "title": "Lab 11 — IoT-платформа: наблюдаемость и SLO",
+  "description": "4 раздела (устройства, сеть/брокер, обработка, хранение), 12 панелей",
+  "tags": ["lab11", "iot", "slo"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "enable": true,
+        "expr": "ALERTS{alertstate=\"firing\"} unless ALERTS{alertstate=\"firing\"} offset 10s",
+        "iconColor": "red",
+        "name": "Оповещения (firing)",
+        "step": "10s",
+        "titleFormat": "{{alertname}} firing",
+        "tagKeys": "severity",
+        "useValueForTime": false
+      }
+    ]
+  },
+  "panels": [
+    { "type": "row", "id": 100, "title": "1. Устройства", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "panels": [] },
+    {
+      "type": "stat",
+      "id": 1,
+      "title": "Онлайн устройств (SLI, SLO ≥ 98 %)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 5, "x": 0, "y": 1 },
+      "targets": [
+        { "refId": "A", "expr": "100 * sli:online:ratio", "legendFormat": "онлайн, %" },
+        { "refId": "B", "expr": "sum(iot_device_up)", "legendFormat": "онлайн, шт." },
+        { "refId": "C", "expr": "count(iot_device_up)", "legendFormat": "всего, шт." }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 90 }, { "color": "green", "value": 98 } ] }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byFrameRefID", "options": "B" },
+            "properties": [ { "id": "unit", "value": "none" }, { "id": "decimals", "value": 0 }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } } ]
+          },
+          {
+            "matcher": { "id": "byFrameRefID", "options": "C" },
+            "properties": [ { "id": "unit", "value": "none" }, { "id": "decimals", "value": 0 }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "text", "value": null } ] } } ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 2,
+      "title": "Состояние парка: online / silent / offline",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 5, "y": 1 },
+      "targets": [ { "refId": "A", "expr": "sum by (state) (iot_devices)", "legendFormat": "{{state}}" } ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 60, "stacking": { "mode": "normal", "group": "A" }, "showPoints": "never", "axisLabel": "устройств" }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "online" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } } ] },
+          { "matcher": { "id": "byName", "options": "silent" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } } ] },
+          { "matcher": { "id": "byName", "options": "offline" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "table",
+      "id": 3,
+      "title": "Ожидалось (seq) vs получено за 5 мин — тихие и пропадающие устройства",
+      "description": "Ожидалось — сколько сообщений устройство произвело по своему счётчику seq (из телеметрии и heartbeat). Получено — сколько дошло до ingest. silent = heartbeat есть, телеметрии нет; offline = нет ни того, ни другого 15 с.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 11, "x": 13, "y": 1 },
+      "targets": [
+        { "refId": "A", "expr": "round(sum by (device) (increase(iot_device_messages_expected_total[5m])))", "instant": true, "format": "table" },
+        { "refId": "B", "expr": "round(sum by (device) (increase(iot_device_messages_received_total[5m])))", "instant": true, "format": "table" },
+        { "refId": "F", "expr": "round(sum by (device) (increase(iot_device_messages_lost_total[5m])))", "instant": true, "format": "table" },
+        { "refId": "C", "expr": "max by (device) (iot_device_telemetry_age_seconds)", "instant": true, "format": "table" },
+        { "refId": "D", "expr": "max by (device) (iot_device_heartbeat_age_seconds)", "instant": true, "format": "table" },
+        { "refId": "E", "expr": "max by (device, state) (iot_device_state == 1)", "instant": true, "format": "table" }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true, "Value #E": true },
+            "indexByName": { "device": 0, "state": 1, "Value #A": 2, "Value #B": 3, "Value #F": 4, "Value #C": 5, "Value #D": 6 },
+            "renameByName": {
+              "device": "Устройство",
+              "state": "Состояние",
+              "Value #A": "Ожидалось (seq)",
+              "Value #B": "Получено",
+              "Value #F": "Потеряно (gap)",
+              "Value #C": "Без телеметрии, с",
+              "Value #D": "Без heartbeat, с"
+            }
+          }
+        },
+        { "id": "sortBy", "options": { "fields": {}, "sort": [ { "field": "Без телеметрии, с", "desc": true } ] } }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "cellOptions": { "type": "auto" } }, "decimals": 0 },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Состояние" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } },
+              { "id": "mappings", "value": [ { "type": "value", "options": { "online": { "color": "green", "index": 0 }, "silent": { "color": "orange", "index": 1 }, "offline": { "color": "red", "index": 2 } } } ] }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Потеряно (gap)" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "text", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 10 } ] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "Без .*" },
+            "properties": [
+              { "id": "decimals", "value": 1 },
+              { "id": "mappings", "value": [ { "type": "range", "options": { "from": 100000, "to": null, "result": { "text": "никогда" } } } ] },
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "text", "value": null }, { "color": "orange", "value": 3 }, { "color": "red", "value": 15 } ] } }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true, "cellHeight": "sm", "footer": { "show": false } }
+    },
+
+    { "type": "row", "id": 101, "title": "2. Сеть / брокер", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }, "panels": [] },
+    {
+      "type": "stat",
+      "id": 4,
+      "title": "Брокер MQTT: доступность, клиенты, probe RTT",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 5, "x": 0, "y": 10 },
+      "targets": [
+        { "refId": "A", "expr": "max(mqtt_broker_up)", "legendFormat": "брокер" },
+        { "refId": "B", "expr": "max(mosquitto_clients_connected)", "legendFormat": "клиентов" },
+        { "refId": "C", "expr": "1000 * max(mqtt_probe_rtt_seconds)", "legendFormat": "probe RTT, мс" }
+      ],
+      "fieldConfig": {
+        "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } },
+        "overrides": [
+          {
+            "matcher": { "id": "byFrameRefID", "options": "A" },
+            "properties": [
+              { "id": "mappings", "value": [ { "type": "value", "options": { "0": { "text": "DOWN", "color": "red", "index": 0 }, "1": { "text": "UP", "color": "green", "index": 1 } } } ] },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] } }
+            ]
+          },
+          { "matcher": { "id": "byFrameRefID", "options": "C" }, "properties": [ { "id": "decimals", "value": 1 } ] }
+        ]
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 5,
+      "title": "Поток сообщений по цепочке устройство → брокер → ingest, msg/s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 9, "x": 5, "y": 10 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(edge_messages_produced_total[1m]))", "legendFormat": "произведено устройствами" },
+        { "refId": "B", "expr": "sum(rate(mosquitto_publish_messages_received_total[1m]))", "legendFormat": "брокер: принято PUBLISH" },
+        { "refId": "C", "expr": "sum(rate(mosquitto_publish_messages_sent_total[1m]))", "legendFormat": "брокер: отправлено PUBLISH" },
+        { "refId": "D", "expr": "sum(rate(ingest_messages_received_total[1m]))", "legendFormat": "ingest: получено" },
+        { "refId": "E", "expr": "sum(rate(mosquitto_publish_messages_dropped_total[1m]))", "legendFormat": "брокер: отброшено" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "none", "decimals": 1, "min": 0, "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "axisLabel": "msg/s" } },
+        "overrides": [ { "matcher": { "id": "byName", "options": "брокер: отброшено" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] } ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "timeseries",
+      "id": 6,
+      "title": "Доставка сообщений (SLI), SLO ≥ 99,5 %",
+      "description": "Доставлено (принято ingest) / произведено устройствами (счётчик seq на стороне устройства). Пунктир — SLO.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 10, "x": 14, "y": 10 },
+      "targets": [
+        { "refId": "A", "expr": "100 * sli:delivery:ratio_rate1m", "legendFormat": "окно 1 мин" },
+        { "refId": "B", "expr": "100 * sli:delivery:ratio_rate5m", "legendFormat": "окно 5 мин" },
+        { "refId": "C", "expr": "100 * sli:delivery_inband:ratio_rate5m", "legendFormat": "по seq-gap (in-band), 5 мин" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "max": 100,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 99.5 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+
+    { "type": "row", "id": 102, "title": "3. Обработка", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 }, "panels": [] },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "title": "End-to-end latency устройство → БД (SLO p99 ≤ 2 с)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 9, "x": 0, "y": 19 },
+      "targets": [
+        { "refId": "A", "expr": "sli:e2e_latency:p50_1m", "legendFormat": "p50" },
+        { "refId": "B", "expr": "sli:e2e_latency:p95_1m", "legendFormat": "p95" },
+        { "refId": "C", "expr": "sli:e2e_latency:p99_1m", "legendFormat": "p99" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 2 } ] }
+        },
+        "overrides": [ { "matcher": { "id": "byName", "options": "p99" }, "properties": [ { "id": "custom.lineWidth", "value": 2 } ] } ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
+      "title": "Lag обработки и очередь ingest",
+      "description": "lag = возраст самого старого полученного, но ещё не записанного в БД сообщения. SLO: ≤ 5 с; оповещение при > 10 с в течение 1 мин.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 9, "y": 19 },
+      "targets": [
+        { "refId": "A", "expr": "sli:lag:seconds", "legendFormat": "lag, с" },
+        { "refId": "B", "expr": "sum(ingest_queue_depth)", "legendFormat": "очередь, сообщений" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "thresholdsStyle": { "mode": "dashed" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 10 } ] }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "очередь, сообщений" },
+            "properties": [ { "id": "unit", "value": "none" }, { "id": "custom.axisPlacement", "value": "right" }, { "id": "custom.thresholdsStyle", "value": { "mode": "off" } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } } ]
+          }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "bargauge",
+      "id": 9,
+      "title": "Остаток error budget (окно SLO 30 дней)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 7, "x": 17, "y": 19 },
+      "targets": [
+        { "refId": "A", "expr": "100 * slo:delivery:error_budget_remaining", "legendFormat": "доставка ≥ 99,5 %" },
+        { "refId": "B", "expr": "100 * slo:e2e_latency:error_budget_remaining", "legendFormat": "p99 ≤ 2 с" },
+        { "refId": "C", "expr": "100 * slo:online:error_budget_remaining", "legendFormat": "онлайн ≥ 98 %" },
+        { "refId": "D", "expr": "100 * slo:lag:error_budget_remaining", "legendFormat": "lag ≤ 5 с" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 25 }, { "color": "green", "value": 50 } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "namePlacement": "top",
+        "minVizHeight": 16,
+        "maxVizHeight": 300
+      }
+    },
+
+    { "type": "row", "id": 103, "title": "4. Хранение", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 }, "panels": [] },
+    {
+      "type": "timeseries",
+      "id": 10,
+      "title": "Запись в TimescaleDB: транзакция p99 и rows/s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 9, "x": 0, "y": 28 },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.99, sum by (le) (rate(ingest_db_write_seconds_bucket[1m])))", "legendFormat": "транзакция p99, с" },
+        { "refId": "B", "expr": "sum(rate(ingest_messages_written_total[1m]))", "legendFormat": "записано, rows/s" },
+        { "refId": "C", "expr": "sum(rate(ingest_db_errors_total[1m]))", "legendFormat": "ошибки БД, 1/s" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "записано, rows/s" }, "properties": [ { "id": "unit", "value": "none" }, { "id": "custom.axisPlacement", "value": "right" } ] },
+          { "matcher": { "id": "byName", "options": "ошибки БД, 1/s" }, "properties": [ { "id": "unit", "value": "none" }, { "id": "custom.axisPlacement", "value": "right" }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "timeseries",
+      "id": 11,
+      "title": "TimescaleDB: объём данных и соединения",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 9, "y": 28 },
+      "targets": [
+        { "refId": "A", "expr": "max(timescale_hypertable_bytes{hypertable_name=\"telemetry\"})", "legendFormat": "hypertable telemetry" },
+        { "refId": "B", "expr": "max(pg_database_size_bytes{datname=\"iot\"})", "legendFormat": "БД iot" },
+        { "refId": "C", "expr": "sum(pg_stat_activity_count{datname=\"iot\"})", "legendFormat": "соединения" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never" } },
+        "overrides": [ { "matcher": { "id": "byName", "options": "соединения" }, "properties": [ { "id": "unit", "value": "none" }, { "id": "custom.axisPlacement", "value": "right" } ] } ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } }
+    },
+    {
+      "type": "stat",
+      "id": 12,
+      "title": "Диск данных Docker (/var/lib, том TimescaleDB): свободно и прогноз на 24 ч",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 7, "x": 17, "y": 28 },
+      "targets": [
+        { "refId": "A", "expr": "min(100 * node_filesystem_avail_bytes{fstype=\"ext4\",mountpoint=\"/var/lib\"} / node_filesystem_size_bytes{fstype=\"ext4\",mountpoint=\"/var/lib\"})", "legendFormat": "свободно сейчас" },
+        { "refId": "B", "expr": "min(100 * predict_linear(node_filesystem_avail_bytes{fstype=\"ext4\",mountpoint=\"/var/lib\"}[1h], 24 * 3600) / node_filesystem_size_bytes{fstype=\"ext4\",mountpoint=\"/var/lib\"})", "legendFormat": "прогноз через 24 ч" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 5 }, { "color": "green", "value": 15 } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
+    }
+  ]
+}

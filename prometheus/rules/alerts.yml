@@ -1,0 +1,84 @@
+# Five alerting rules required by the lab + one supporting rule (MQTTBrokerDown) used for root-cause inhibition.
+groups:
+  - name: iot-alerts
+    rules:
+      # 1. Devices offline: SLO "online >= 98 %" is violated.
+      #    offline = no telemetry and no heartbeat for 3 heartbeat intervals (15 s), so short reconnects never count;
+      #    < 0.98 means at least 2 of 50 devices: one rebooting device does not page; for: 1m rides out reboots (20-40 s).
+      - alert: DevicesOffline
+        expr: sli:online:ratio < 0.98 and on() count(iot_device_up) >= 10
+        for: 1m
+        labels:
+          severity: critical
+          slo: online
+        annotations:
+          summary: "Онлайн {{ $value | humanizePercentage }} устройств (SLO >= 98 %)"
+          description: "Не онлайн: {{ range query \"iot_device_up == 0\" }}{{ .Labels.device }} {{ end }}"
+
+      # 2. p99 end-to-end latency grows above the SLO (2 s).
+      #    p99 over 1 min alone is too jumpy: a 3 s DB hiccup keeps it > 2 s for a whole minute.
+      #    So it must also burn the latency error budget >= 14.4x on the 5 min window
+      #    (> 14.4 % of messages slower than 2 s). Stalls shorter than ~50 s never page.
+      #    Guard: at least 1 msg/s observed, otherwise a few samples would make p99 meaningless.
+      - alert: E2ELatencyP99High
+        expr: |
+          sli:e2e_latency:p99_1m > 2
+          and on() (1 - sli:e2e_latency:good_ratio_rate5m) > 14.4 * (1 - 0.99)
+          and on() sum(rate(iot_e2e_latency_seconds_count[1m])) > 1
+        for: 1m
+        labels:
+          severity: warning
+          slo: latency
+        annotations:
+          summary: "p99 end-to-end latency {{ $value | humanizeDuration }} (SLO <= 2 s)"
+
+      # 3. Processing lag grows: oldest unpersisted message older than 10 s (2x the 5 s SLO) for 1 minute.
+      - alert: IngestLagHigh
+        expr: sli:lag:seconds > 10
+        for: 1m
+        labels:
+          severity: warning
+          slo: lag
+        annotations:
+          summary: "Lag обработки {{ $value | humanizeDuration }}, в очереди {{ with query \"sum(ingest_queue_depth)\" }}{{ . | first | value }}{{ end }} сообщений"
+
+      # 4. Delivery drop: error-budget burn rate >= 14.4 (2 % of the 30-day budget per hour) on two windows.
+      #    14.4 x 0.5 % = 7.2 % loss -> delivery < 92.8 % on both the 5m and the 1m window.
+      #    The long window filters short blips, the short one makes the alert resolve quickly after recovery.
+      - alert: DeliveryDrop
+        expr: |
+          sli:delivery:ratio_rate5m < (1 - 14.4 * (1 - 0.995))
+          and
+          sli:delivery:ratio_rate1m < (1 - 14.4 * (1 - 0.995))
+        for: 1m
+        labels:
+          severity: critical
+          slo: delivery
+        annotations:
+          summary: "Доставка {{ $value | humanizePercentage }} за 5 мин (SLO >= 99.5 %), burn rate >= 14.4"
+
+      # 5. Disk filling (Docker data disk with the TimescaleDB volume):
+      #    less than 15 % free and the 6 h trend hits zero within 24 h, or less than 5 % free.
+      - alert: DiskFillingUp
+        expr: |
+          (
+            node_filesystem_avail_bytes{fstype="ext4",mountpoint="/var/lib"} / node_filesystem_size_bytes{fstype="ext4",mountpoint="/var/lib"} < 0.15
+            and
+            predict_linear(node_filesystem_avail_bytes{fstype="ext4",mountpoint="/var/lib"}[6h], 24 * 3600) < 0
+          )
+          or
+          node_filesystem_avail_bytes{fstype="ext4",mountpoint="/var/lib"} / node_filesystem_size_bytes{fstype="ext4",mountpoint="/var/lib"} < 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Диск {{ $labels.mountpoint }}: свободно {{ $value | humanizePercentage }}, по тренду заполнится < 24 ч"
+
+      # supporting rule: the broker itself is down (probe cannot make a round trip). Inhibits DevicesOffline.
+      - alert: MQTTBrokerDown
+        expr: mqtt_broker_up == 0 or up{job="mosquitto"} == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "MQTT-брокер недоступен: probe publish/subscribe не проходит"

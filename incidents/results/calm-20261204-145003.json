@@ -1,0 +1,83 @@
+{
+    "from":  "2026-12-04T14:10:00Z",
+    "to":  "2026-12-04T14:50:03Z",
+    "duration_min":  40,
+    "alerts_pending_or_firing":  [
+
+                                 ],
+    "notifications":  0,
+    "delivery_ratio":  0.99954,
+    "delivery_rate5m":  {
+                            "min":  0.99469,
+                            "avg":  0.99917,
+                            "max":  1,
+                            "samples":  481
+                        },
+    "delivery_rate1m":  {
+                            "min":  0.97311,
+                            "avg":  0.99792,
+                            "max":  1,
+                            "samples":  481
+                        },
+    "delivery_inband_5m":  {
+                               "min":  0.99929,
+                               "avg":  0.99958,
+                               "max":  0.99987,
+                               "samples":  481
+                           },
+    "e2e_p50_s":  {
+                      "min":  0.09596,
+                      "avg":  0.10372,
+                      "max":  0.12547,
+                      "samples":  481
+                  },
+    "e2e_p99_s":  {
+                      "min":  0.24694,
+                      "avg":  0.24882,
+                      "max":  0.32338,
+                      "samples":  481
+                  },
+    "e2e_good_ratio_5m":  {
+                              "min":  1,
+                              "avg":  1,
+                              "max":  1,
+                              "samples":  481
+                          },
+    "online_ratio":  {
+                         "min":  0.98,
+                         "avg":  0.99967,
+                         "max":  1,
+                         "samples":  481
+                     },
+    "lag_s":  {
+                  "min":  0.007,
+                  "avg":  0.18025,
+                  "max":  0.207,
+                  "samples":  481
+              },
+    "broker_probe_rtt_ms":  {
+                                "min":  0.19105,
+                                "avg":  0.40967,
+                                "max":  0.86469,
+                                "samples":  481
+                            },
+    "db_tx_p99_s":  {
+                        "min":  0.00988,
+                        "avg":  0.01766,
+                        "max":  0.04525,
+                        "samples":  481
+                    },
+    "messages_produced":  126804,
+    "messages_written":  126739,
+    "radio_loss_injected":  54,
+    "lost_by_seq":  54,
+    "reboots_injected":  3,
+    "reboots_seen_by_boot_id":  3,
+    "max_devices_not_online":  1,
+    "budget_remaining":  {
+                             "delivery":  0.91722132568312553,
+                             "latency":  1,
+                             "online":  0.97583643122676667,
+                             "lag":  1
+                         }
+}

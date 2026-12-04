@@ -1,0 +1,140 @@
+{
+    "taken_at":  "2026-12-04T15:04:31Z",
+    "devices":  [
+                    {
+                        "device":  "dev-012",
+                        "state":  "offline",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.8,
+                        "heartbeat_age_s":  69.8
+                    },
+                    {
+                        "device":  "dev-013",
+                        "state":  "offline",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.8,
+                        "heartbeat_age_s":  69.8
+                    },
+                    {
+                        "device":  "dev-020",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  55,
+                        "lost_2m":  1,
+                        "telemetry_age_s":  67.1,
+                        "heartbeat_age_s":  70.1
+                    },
+                    {
+                        "device":  "dev-021",
+                        "state":  "offline",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.9,
+                        "heartbeat_age_s":  67.9
+                    },
+                    {
+                        "device":  "dev-026",
+                        "state":  "offline",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.8,
+                        "heartbeat_age_s":  69.8
+                    },
+                    {
+                        "device":  "dev-029",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.1,
+                        "heartbeat_age_s":  70
+                    },
+                    {
+                        "device":  "dev-030",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.1,
+                        "heartbeat_age_s":  70.1
+                    },
+                    {
+                        "device":  "dev-031",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.3,
+                        "heartbeat_age_s":  70.3
+                    },
+                    {
+                        "device":  "dev-033",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.3,
+                        "heartbeat_age_s":  70.3
+                    },
+                    {
+                        "device":  "dev-036",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.1,
+                        "heartbeat_age_s":  70.1
+                    },
+                    {
+                        "device":  "dev-039",
+                        "state":  "offline",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.5,
+                        "heartbeat_age_s":  70.5
+                    },
+                    {
+                        "device":  "dev-040",
+                        "state":  "offline",
+                        "expected_2m":  56,
+                        "received_2m":  56,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  67.3,
+                        "heartbeat_age_s":  70.3
+                    },
+                    {
+                        "device":  "dev-004",
+                        "state":  "silent",
+                        "expected_2m":  56,
+                        "received_2m":  55,
+                        "lost_2m":  1,
+                        "telemetry_age_s":  67.1,
+                        "heartbeat_age_s":  0.1
+                    },
+                    {
+                        "device":  "dev-006",
+                        "state":  "silent",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.5,
+                        "heartbeat_age_s":  0.5
+                    },
+                    {
+                        "device":  "dev-017",
+                        "state":  "silent",
+                        "expected_2m":  57,
+                        "received_2m":  57,
+                        "lost_2m":  0,
+                        "telemetry_age_s":  66.9,
+                        "heartbeat_age_s":  4.9
+                    }
+                ]
+}

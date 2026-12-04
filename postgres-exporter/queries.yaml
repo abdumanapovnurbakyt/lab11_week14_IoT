@@ -1,0 +1,17 @@
+timescale_hypertable:
+  query: >
+    SELECT hypertable_name,
+           hypertable_size(format('%I.%I', hypertable_schema, hypertable_name)::regclass) AS bytes,
+           (SELECT count(*) FROM timescaledb_information.chunks c
+             WHERE c.hypertable_name = h.hypertable_name) AS chunks
+      FROM timescaledb_information.hypertables h
+  metrics:
+    - hypertable_name:
+        usage: "LABEL"
+        description: "Hypertable"
+    - bytes:
+        usage: "GAUGE"
+        description: "Total size of the hypertable incl. indexes"
+    - chunks:
+        usage: "GAUGE"
+        description: "Number of chunks"

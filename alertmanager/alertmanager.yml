@@ -1,0 +1,25 @@
+route:
+  receiver: sink-critical
+  group_by: ["alertname"]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="warning"']
+      receiver: sink-warning
+      group_wait: 10s
+
+receivers:
+  - name: sink-critical
+    webhook_configs:
+      - url: http://alert-sink:9099/alerts/critical
+        send_resolved: true
+  - name: sink-warning
+    webhook_configs:
+      - url: http://alert-sink:9099/alerts/warning
+        send_resolved: true
+
+# Root cause first: when the broker is down every device looks offline -> page only for the broker.
+inhibit_rules:
+  - source_matchers: ['alertname="MQTTBrokerDown"']
+    target_matchers: ['alertname="DevicesOffline"']

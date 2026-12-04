@@ -1,0 +1,50 @@
+{
+    "incident":  "broker",
+    "t0":  "2026-12-04T14:50:12.554Z",
+    "recovered":  "2026-12-04T14:53:13.367Z",
+    "ended":  "2026-12-04T14:54:40.933Z",
+    "hold_s":  180,
+    "expected":  [
+                     "MQTTBrokerDown",
+                     "DeliveryDrop"
+                 ],
+    "detected":  true,
+    "missing":  [
+
+                ],
+    "alerts":  {
+                   "DeliveryDrop":  {
+                                        "expected":  true,
+                                        "summary":  "Доставка 71.24% за 5 мин (SLO \u003e= 99.5 %), burn rate \u003e= 14.4",
+                                        "pending_after_s":  31.9,
+                                        "mttd_firing_s":  88.6,
+                                        "notified_after_s":  97.7,
+                                        "notified_route":  "critical",
+                                        "inhibited":  false,
+                                        "resolved_after_recovery_s":  64.3,
+                                        "resolved_notified_after_recovery_s":  87.6
+                                    },
+                   "DevicesOffline":  {
+                                          "expected":  false,
+                                          "summary":  "Онлайн 0% устройств (SLO \u003e= 98 %)",
+                                          "pending_after_s":  22.7,
+                                          "mttd_firing_s":  79.5,
+                                          "notified_after_s":  null,
+                                          "notified_route":  null,
+                                          "inhibited":  true,
+                                          "resolved_after_recovery_s":  21.7,
+                                          "resolved_notified_after_recovery_s":  null
+                                      },
+                   "MQTTBrokerDown":  {
+                                          "expected":  true,
+                                          "summary":  "MQTT-брокер недоступен: probe publish/subscribe не проходит",
+                                          "pending_after_s":  8.6,
+                                          "mttd_firing_s":  31.9,
+                                          "notified_after_s":  41,
+                                          "notified_route":  "critical",
+                                          "inhibited":  false,
+                                          "resolved_after_recovery_s":  7.5,
+                                          "resolved_notified_after_recovery_s":  30.8
+                                      }
+               }
+}
